@@ -48,9 +48,44 @@ shadow_size = 8
 shadow_color = Color(0.5, 0.6, 0.7, 0.3)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar"]
-bg_color = Color(0.8, 0.82, 0.85, 0.9)
+bg_color = Color(0.05, 0.06, 0.08, 0.7)
 border_width_left = 2
-border_color = Color(0.4, 0.6, 0.8, 0.4)
+border_color = Color(0.4, 0.6, 0.9, 0.2)
+corner_radius_top_left = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cockpit_panel"]
+bg_color = Color(0.1, 0.12, 0.15, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.6, 0.9, 0.4)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_size = 4
+shadow_color = Color(0, 0, 0, 0.3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cockpit_btn"]
+bg_color = Color(0.15, 0.18, 0.22, 1)
+border_width_bottom = 4
+border_color = Color(0.05, 0.06, 0.08, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cockpit_btn_hover"]
+bg_color = Color(0.2, 0.25, 0.3, 1)
+border_width_bottom = 4
+border_color = Color(0.4, 0.6, 0.9, 0.5)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="Map" type="Node2D"]
 script = ExtResource("1")
@@ -105,139 +140,233 @@ anchor_bottom = 1.0
 offset_left = -250.0
 grow_horizontal = 0
 grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="Panel" type="Panel" parent="HUD/SidebarUI"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar")
+
+[node name="Divider" type="Control" parent="HUD/SidebarUI/Panel"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 4.0
+grow_vertical = 2
+
+[node name="Glow" type="ColorRect" parent="HUD/SidebarUI/Panel/Divider"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_right = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.4, 0.6, 0.9, 0.2)
+
+[node name="Line" type="ColorRect" parent="HUD/SidebarUI/Panel/Divider"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.4, 0.6, 0.9, 0.8)
+
+[node name="Content" type="MarginContainer" parent="HUD/SidebarUI"]
+layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/SidebarUI"]
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/SidebarUI/Content"]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 20
 
-[node name="Stats" type="VBoxContainer" parent="HUD/SidebarUI/VBoxContainer"]
+[node name="StatusPanel" type="PanelContainer" parent="HUD/SidebarUI/Content/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cockpit_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD/SidebarUI/Content/VBoxContainer/StatusPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Stats" type="VBoxContainer" parent="HUD/SidebarUI/Content/VBoxContainer/StatusPanel/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="GoldLabel" type="Label" parent="HUD/SidebarUI/VBoxContainer/Stats"]
+[node name="GoldLabel" type="Label" parent="HUD/SidebarUI/Content/VBoxContainer/StatusPanel/MarginContainer/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "GOLD: 100"
 label_settings = SubResource("LabelSettings_amber")
 
-[node name="LivesLabel" type="Label" parent="HUD/SidebarUI/VBoxContainer/Stats"]
+[node name="LivesLabel" type="Label" parent="HUD/SidebarUI/Content/VBoxContainer/StatusPanel/MarginContainer/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "LIVES: 20"
 label_settings = SubResource("LabelSettings_amber")
 
-[node name="LevelLabel" type="Label" parent="HUD/SidebarUI/VBoxContainer/Stats"]
+[node name="LevelLabel" type="Label" parent="HUD/SidebarUI/Content/VBoxContainer/StatusPanel/MarginContainer/Stats"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "LEVEL: 1"
 label_settings = SubResource("LabelSettings_amber")
 
-[node name="TowerButtons" type="VBoxContainer" parent="HUD/SidebarUI/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 15
-
-[node name="BasicBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "BASIC ($50)"
-
-[node name="PulseBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "PULSE ($150)"
-
-[node name="LaserBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "LASER ($250)"
-
-[node name="RayBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "RAY ($400)"
-
-[node name="OverclockBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "OVERCLOCK ($350)"
-
-[node name="RiftBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "RIFT ($500)"
-
-[node name="StasisBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-text = "STASIS ($450)"
-
-[node name="Spacer" type="Control" parent="HUD/SidebarUI/VBoxContainer"]
+[node name="WeaponsPanel" type="PanelContainer" parent="HUD/SidebarUI/Content/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cockpit_panel")
 
-[node name="GameControls" type="HBoxContainer" parent="HUD/SidebarUI/VBoxContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="TowerButtons" type="VBoxContainer" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BasicBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "BASIC ($50)"
+
+[node name="PulseBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "PULSE ($150)"
+
+[node name="LaserBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "LASER ($250)"
+
+[node name="RayBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "RAY ($400)"
+
+[node name="OverclockBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "OVERCLOCK ($350)"
+
+[node name="ScramblerBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
+text = "SCRAMBLER ($450)"
+
+[node name="ControlsPanel" type="PanelContainer" parent="HUD/SidebarUI/Content/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cockpit_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="PauseBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/GameControls"]
+[node name="GameControls" type="HBoxContainer" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PauseBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
 text = "PAUSE"
 
-[node name="DebugBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/GameControls"]
+[node name="DebugBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
 text = "DEBUG"
 
-[node name="RestartBtn" type="Button" parent="HUD/SidebarUI/VBoxContainer/GameControls"]
+[node name="RestartBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 theme_override_fonts/font = SubResource("SystemFont_mono")
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
 text = "RESTART"
 
-[node name="SpeedButton" type="Button" parent="HUD/SidebarUI/VBoxContainer"]
+[node name="SpeedButton" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = SubResource("SystemFont_mono")
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
 text = "SPEED: 1X"
 
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/BasicBtn" to="." method="_on_basic_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/PulseBtn" to="." method="_on_pulse_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/LaserBtn" to="." method="_on_laser_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/RayBtn" to="." method="_on_ray_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/OverclockBtn" to="." method="_on_overclock_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/RiftBtn" to="." method="_on_rift_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/TowerButtons/StasisBtn" to="." method="_on_stasis_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/GameControls/PauseBtn" to="." method="_on_pause_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/GameControls/DebugBtn" to="." method="_on_debug_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/GameControls/RestartBtn" to="." method="_on_restart_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/VBoxContainer/SpeedButton" to="." method="_on_speed_button_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/BasicBtn" to="." method="_on_basic_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/PulseBtn" to="." method="_on_pulse_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/LaserBtn" to="." method="_on_laser_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/RayBtn" to="." method="_on_ray_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/OverclockBtn" to="." method="_on_overclock_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/ScramblerBtn" to="." method="_on_scrambler_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls/PauseBtn" to="." method="_on_pause_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls/DebugBtn" to="." method="_on_debug_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls/RestartBtn" to="." method="_on_restart_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/SpeedButton" to="." method="_on_speed_button_pressed"]

@@ -18,12 +18,12 @@ func _ready() -> void:
 	beam_line.visible = false
 
 func _process(delta: float) -> void:
-	# Smooth color flicker (Stasis Blue and Glitch Magenta)
+	# Smooth color flicker (Scrambler Blue and Glitch Magenta)
 	var time = Time.get_ticks_msec() * 0.01
 	visual_core.modulate = Color(0.4, 0.6, 1.0, 1) if fmod(time, 0.4) < 0.2 else Color(4, 0, 4, 1)
 	visual_core.position = Vector2(10, 10) # Fixed position, no jitter
 	
-	update_target_stasis()
+	update_target_scrambler()
 	
 	if is_instance_valid(current_target):
 		beam_line.visible = true
@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	else:
 		beam_line.visible = false
 
-func update_target_stasis() -> void:
+func update_target_scrambler() -> void:
 	if is_instance_valid(current_target):
 		var dist = global_position.distance_to(current_target.global_position)
 		if dist > range_radius:

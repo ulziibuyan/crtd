@@ -6,8 +6,7 @@ extends Node2D
 	"laser": preload("res://scenes/laser_tower.tscn"),
 	"ray": preload("res://scenes/ray_tower.tscn"),
 	"overclock": preload("res://scenes/overclock_node.tscn"),
-	"rift": preload("res://scenes/rift_tower.tscn"),
-	"stasis": preload("res://scenes/stasis_tower.tscn")
+	"scrambler": preload("res://scenes/scrambler_tower.tscn")
 }
 @export var tower_costs: Dictionary = {
 	"basic": 50,
@@ -15,8 +14,7 @@ extends Node2D
 	"laser": 250,
 	"ray": 400,
 	"overclock": 350,
-	"rift": 500,
-	"stasis": 450
+	"scrambler": 450
 }
 @export var enemy_scene: PackedScene = preload("res://scenes/enemy.tscn")
 
@@ -289,12 +287,8 @@ func _on_overclock_btn_pressed():
 	selected_type = "overclock"
 	update_ghost()
 
-func _on_rift_btn_pressed():
-	selected_type = "rift"
-	update_ghost()
-
-func _on_stasis_btn_pressed():
-	selected_type = "stasis"
+func _on_scrambler_btn_pressed():
+	selected_type = "scrambler"
 	update_ghost()
 
 func on_enemy_killed(reward: int) -> void:

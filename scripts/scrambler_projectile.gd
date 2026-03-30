@@ -4,7 +4,7 @@ extends Node2D
 var target: Node2D = null
 var duration: float = 3.0
 
-func setup_stasis(t: Node2D, d: float):
+func setup_scrambler(t: Node2D, d: float):
 	target = t
 	duration = d
 
