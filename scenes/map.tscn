@@ -256,7 +256,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
 text = "PULSE ($150)"
 
-[node name="LaserBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
+[node name="ThermalLanceBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -264,17 +264,7 @@ theme_override_fonts/font = SubResource("SystemFont_mono")
 theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
-text = "LASER ($250)"
-
-[node name="RayBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = SubResource("SystemFont_mono")
-theme_override_styles/normal = SubResource("StyleBoxFlat_cockpit_btn")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cockpit_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_cockpit_btn_hover")
-text = "RAY ($400)"
+text = "THERMAL LANCE ($400)"
 
 [node name="OverclockBtn" type="Button" parent="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons"]
 unique_name_in_owner = true
@@ -362,8 +352,7 @@ text = "SPEED: 1X"
 [connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]
 [connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/BasicBtn" to="." method="_on_basic_btn_pressed"]
 [connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/PulseBtn" to="." method="_on_pulse_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/LaserBtn" to="." method="_on_laser_btn_pressed"]
-[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/RayBtn" to="." method="_on_ray_btn_pressed"]
+[connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/ThermalLanceBtn" to="." method="_on_thermal_lance_btn_pressed"]
 [connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/OverclockBtn" to="." method="_on_overclock_btn_pressed"]
 [connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/WeaponsPanel/MarginContainer/TowerButtons/ScramblerBtn" to="." method="_on_scrambler_btn_pressed"]
 [connection signal="pressed" from="HUD/SidebarUI/Content/VBoxContainer/ControlsPanel/MarginContainer/VBoxContainer/GameControls/PauseBtn" to="." method="_on_pause_btn_pressed"]

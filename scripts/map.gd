@@ -3,16 +3,14 @@ extends Node2D
 @export var tower_scenes: Dictionary = {
 	"basic": preload("res://scenes/tower.tscn"),
 	"pulse": preload("res://scenes/pulse_tower.tscn"),
-	"laser": preload("res://scenes/laser_tower.tscn"),
-	"ray": preload("res://scenes/ray_tower.tscn"),
+	"thermal_lance": preload("res://scenes/thermal_lance_tower.tscn"),
 	"overclock": preload("res://scenes/overclock_node.tscn"),
 	"scrambler": preload("res://scenes/scrambler_tower.tscn")
 }
 @export var tower_costs: Dictionary = {
 	"basic": 50,
 	"pulse": 150,
-	"laser": 250,
-	"ray": 400,
+	"thermal_lance": 400,
 	"overclock": 350,
 	"scrambler": 450
 }
@@ -275,12 +273,8 @@ func _on_pulse_btn_pressed():
 	selected_type = "pulse"
 	update_ghost()
 
-func _on_laser_btn_pressed():
-	selected_type = "laser"
-	update_ghost()
-
-func _on_ray_btn_pressed():
-	selected_type = "ray"
+func _on_thermal_lance_btn_pressed():
+	selected_type = "thermal_lance"
 	update_ghost()
 
 func _on_overclock_btn_pressed():
