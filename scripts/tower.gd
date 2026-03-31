@@ -49,10 +49,24 @@ func set_debug(val: bool):
 func _process(_delta: float) -> void:
 	if is_debug:
 		var display_text = ""
+		var dmg_val = 0.0
 		if "damage" in self: 
-			display_text = "DMG: " + str(int(self.damage))
+			dmg_val = self.damage
+			display_text = "DMG: " + str(int(dmg_val))
 		elif "damage_per_second" in self: 
-			display_text = "DMG: " + str(int(self.damage_per_second))
+			dmg_val = self.damage_per_second
+			display_text = "DMG: " + str(int(dmg_val))
+		
+		# Add Fire Rate
+		var fr = 0.0
+		if "fire_rate" in self: fr = self.fire_rate
+		elif "pulse_interval" in self: fr = self.pulse_interval
+		elif has_node("ShootTimer"): fr = $ShootTimer.wait_time
+		elif has_node("BurstTimer"): fr = $BurstTimer.wait_time
+		elif has_node("DamageTimer"): fr = $DamageTimer.wait_time
+		
+		if fr > 0:
+			display_text += "\nRATE: " + str(snapped(fr, 0.1)) + "s"
 		
 		# Special case for Overclock
 		if "fire_rate_buff" in self:

@@ -16,6 +16,7 @@ func _ready() -> void:
 	range_shape.shape.radius = buff_radius
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	update_buffs()
 	draw_tethers()
 

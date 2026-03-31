@@ -22,6 +22,7 @@ anti_aliasing = true
 radius = 12.0
 
 [node name="Enemy" type="PathFollow2D"]
+z_index = 20
 rotates = false
 loop = false
 script = ExtResource("1")

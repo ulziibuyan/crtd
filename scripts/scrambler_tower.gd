@@ -18,6 +18,7 @@ func _ready() -> void:
 	beam_line.visible = false
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	# Smooth color flicker (Scrambler Blue and Glitch Magenta)
 	var time = Time.get_ticks_msec() * 0.01
 	visual_core.modulate = Color(0.4, 0.6, 1.0, 1) if fmod(time, 0.4) < 0.2 else Color(4, 0, 4, 1)

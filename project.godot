@@ -6,6 +6,10 @@ config/name="Tower Defense"
 run/main_scene="res://scenes/map.tscn"
 config/features=PackedStringArray("4.3", "Forward Plus")
 
+[autoload]
+
+ThemeManager="*res://scripts/theme_manager.gd"
+
 [display]
 
 window/size/viewport_width=1450

@@ -32,6 +32,7 @@ func _ready() -> void:
 	ray_visual.width = ray_width
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	update_target_laser()
 	
 	if is_instance_valid(current_target):
