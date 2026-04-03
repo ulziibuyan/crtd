@@ -33,52 +33,50 @@ func generate_circuitry():
 		var y = floor(randf_range(0, screen_size.y - h) / grid_size) * grid_size
 		chips.append(Rect2(x, y, w, h))
 		
-	for i in range(30):
+	for i in range(40):
 		var start = Vector2(
 			floor(randf_range(0, screen_size.x) / grid_size) * grid_size,
 			floor(randf_range(0, screen_size.y) / grid_size) * grid_size
 		)
-		var mid_x = floor(randf_range(0, screen_size.x) / grid_size) * grid_size
-		var mid = Vector2(mid_x, start.y)
-		var end_y = floor(randf_range(0, screen_size.y) / grid_size) * grid_size
-		var end = Vector2(mid_x, end_y)
-		traces.append([start, mid, end])
+		var length = randi_range(5, 15)
+		var dir = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP].pick_random()
+		var pts = []
+		for j in range(length):
+			pts.append(start + dir * j * grid_size)
+		traces.append(pts)
+
+func _process(_delta):
+	pass
 
 func _draw():
 	var screen_size = Vector2(1450, 900)
-	var grid_size = 40.0
-	var is_debug = false
-	if get_parent().has_method("is_class") and get_parent().get("debug_mode") != null:
-		is_debug = get_parent().debug_mode
+	var dot_spacing = 20.0
 	
 	var theme = current_theme
 	if not theme:
 		theme = {
-			"bg_tint": Color(0.85, 0.88, 0.9, 1.0),
-			"grid": Color(0.4, 0.6, 0.8, 0.1),
+			"bg_tint": Color(0.02, 0.03, 0.05, 1.0),
+			"grid": Color(0.4, 0.6, 0.8, 0.2),
 			"accent": Color(0.3, 0.8, 0.5, 0.4)
 		}
 
 	draw_rect(Rect2(0, 0, screen_size.x, screen_size.y), theme["bg_tint"])
 	
-	var grid_color = theme["grid"]
-	var grid_width = 2.0 if is_debug else 1.0
-	
-	for x in range(0, int(screen_size.x) + 1, int(grid_size)):
-		draw_line(Vector2(x, 0), Vector2(x, screen_size.y), grid_color, grid_width)
-	for y in range(0, int(screen_size.y) + 1, int(grid_size)):
-		draw_line(Vector2(0, y), Vector2(screen_size.x, y), grid_color, grid_width)
+	var grid_dot_color = theme["grid"]
+	grid_dot_color.a = 0.15
+	for x in range(0, int(screen_size.x) + 1, int(dot_spacing)):
+		for y in range(0, int(screen_size.y) + 1, int(dot_spacing)):
+			draw_circle(Vector2(x, y), 1.2, grid_dot_color)
 
-	var chip_color = Color(0.75, 0.78, 0.8, 1.0).lerp(theme["bg_tint"], 0.2)
 	for chip in chips:
-		draw_rect(chip, chip_color, true)
-		draw_rect(chip, chip_color.darkened(0.1), false, 2.0)
+		var chip_color = theme["accent"].lerp(Color.WHITE, 0.2)
+		chip_color.a = 0.3
+		for x in range(int(chip.position.x), int(chip.end.x), 10):
+			for y in range(int(chip.position.y), int(chip.end.y), 10):
+				draw_circle(Vector2(x + 5, y + 5), 2.0, chip_color)
 		
-	for i in range(traces.size()):
-		var t = traces[i]
-		var trace_color = theme["accent"] if i % 2 == 0 else theme["grid"]
-		trace_color.a = 0.4
-		draw_line(t[0], t[1], trace_color, 2.0)
-		draw_line(t[1], t[2], trace_color, 2.0)
-		draw_circle(t[0], 3.0, trace_color)
-		draw_circle(t[2], 3.0, trace_color)
+	for pts in traces:
+		var trace_color = theme["accent"]
+		trace_color.a = 0.3 # Constant alpha
+		for pt in pts:
+			draw_circle(pt, 2.0, trace_color) # Constant size

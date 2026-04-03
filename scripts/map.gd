@@ -1,5 +1,7 @@
 extends Node2D
 
+signal path_changed
+
 @export var tower_scenes: Dictionary = {
 	"basic": preload("res://scenes/tower.tscn"),
 	"pulse": preload("res://scenes/pulse_tower.tscn"),
@@ -14,11 +16,11 @@ extends Node2D
 @export var settings_menu_scene: PackedScene = preload("res://scenes/settings_menu.tscn")
 
 @onready var path: Path2D = $Path2D
-@onready var visual_path: Line2D = $Line2D
 @onready var towers_container: Node2D = $Towers
 @onready var gold_label: Label = %GoldLabel
 @onready var lives_label: Label = %LivesLabel
 @onready var level_label: Label = %LevelLabel
+@onready var fps_label: Label = %FPSLabel
 @onready var speed_button: Button = %SpeedButton
 @onready var pause_btn: Button = %PauseBtn
 @onready var debug_btn: Button = %DebugBtn
@@ -81,6 +83,8 @@ func _on_theme_updated(colors: Dictionary):
 		if style is StyleBoxFlat:
 			style.border_color = colors["accent"]; style.border_color.a = 0.2
 			sidebar_panel.add_theme_stylebox_override("panel", style)
+	
+	path_changed.emit()
 
 func generate_random_path() -> void:
 	var sw = 1200.0
@@ -128,14 +132,9 @@ func generate_random_path() -> void:
 		for p in best: curve.add_point(p * grid_size + Vector2(grid_size / 2.0, grid_size / 2.0))
 		curve.add_point(Vector2(grid_size / 2.0, shared_y))
 		curve.add_point(Vector2(-grid_size, shared_y))
+		curve.bake_interval = 12.0
 		path.curve = curve
-		
-		if visual_path:
-			visual_path.points = curve.get_baked_points()
-			visual_path.width = 4.0
-			visual_path.default_color = Color(0.4, 0.6, 1, 0.8)
-			if visual_path.has_node("InnerLine"): 
-				visual_path.get_node("InnerLine").hide()
+		path_changed.emit()
 
 func update_ghost():
 	if is_instance_valid(ghost_tower): ghost_tower.queue_free()
@@ -146,9 +145,11 @@ func update_ghost():
 	for child in ghost_tower.get_children():
 		if child is Control: child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ghost_tower)
-
 func _process(delta: float):
+	if is_instance_valid(fps_label):
+		fps_label.text = "FPS: " + str(Engine.get_frames_per_second())
 	if is_pressing:
+
 		press_time += delta
 		if press_time >= long_press_threshold:
 			remove_tower_at(press_start_pos); is_pressing = false; press_time = 0.0
@@ -231,7 +232,11 @@ func _on_debug_btn_pressed():
 	get_tree().call_group("debuggable", "set_debug", debug_mode)
 
 func _on_restart_btn_pressed(): get_tree().paused = false; get_tree().reload_current_scene()
-func _on_settings_btn_pressed(): get_tree().root.add_child(settings_menu_scene.instantiate()); get_tree().paused = true
+func _on_settings_btn_pressed():
+	print("MAP: Opening settings menu")
+	var menu = settings_menu_scene.instantiate()
+	add_child(menu)
+	get_tree().paused = true
 
 func _on_spawn_timer_timeout():
 	enemies_spawned += 1
@@ -240,16 +245,3 @@ func _on_spawn_timer_timeout():
 	var e = enemy_scene.instantiate()
 	path.add_child(e); e.setup(level)
 	e.escaped.connect(on_enemy_escaped); e.killed.connect(on_enemy_killed)
-
-func _draw():
-	if is_instance_valid(path) and path.curve:
-		var pts = path.curve.get_baked_points()
-		if pts.size() > 1:
-			draw_polyline(pts, Color(0.4, 0.6, 1, 0.3), 2.0) # Thin faint path
-	
-	if debug_mode:
-		var pts = path.curve.get_baked_points()
-		if pts.size() > 1:
-			draw_polyline(pts, Color(1, 0, 1, 1), 1.0)
-		var p0 = path.curve.get_point_position(0)
-		draw_circle(p0, 10.0, Color(1, 1, 1, 1))

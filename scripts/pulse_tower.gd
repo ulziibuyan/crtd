@@ -12,11 +12,11 @@ func _ready() -> void:
 	super._ready()
 	damage_timer.wait_time = pulse_interval
 	damage_timer.start()
-	pulse_visual.scale = Vector2.ZERO
+	if pulse_visual: pulse_visual.show(); pulse_visual.scale = Vector2.ZERO
 
 func _on_damage_timer_timeout() -> void:
 	var overlaps = range_area.get_overlapping_areas()
-	var enemies_hit = {} # Use dictionary to avoid hitting same enemy multiple times
+	var enemies_hit = {} 
 	
 	for area in overlaps:
 		var enemy = area.get_parent()
@@ -26,9 +26,10 @@ func _on_damage_timer_timeout() -> void:
 	for enemy_id in enemies_hit:
 		enemies_hit[enemy_id].take_damage(damage)
 	
-	# Pulse Visual Effect
-	var tween = create_tween()
-	pulse_visual.scale = Vector2.ZERO
-	pulse_visual.modulate.a = 0.8
-	tween.tween_property(pulse_visual, "scale", Vector2(1, 1), 0.3).set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(pulse_visual, "modulate:a", 0.0, 0.3)
+	# Pulse Visual Effect (Solid)
+	if pulse_visual:
+		var tween = create_tween()
+		pulse_visual.scale = Vector2.ZERO
+		pulse_visual.modulate.a = 0.8
+		tween.tween_property(pulse_visual, "scale", Vector2(1, 1), 0.3).set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(pulse_visual, "modulate:a", 0.0, 0.3)

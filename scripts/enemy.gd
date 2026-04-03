@@ -17,9 +17,9 @@ var glitch_dot_timer: float = 0.0
 var damage_glitch_timer: float = 0.0
 var is_debug: bool = false
 
-@onready var visual_container = $Visuals
-@onready var visual = $Visuals/Panel
-@onready var sparkles = $Visuals/Sparkles
+# String segment offsets
+var chain_points = []
+
 @onready var health_label = Label.new()
 
 func _ready() -> void:
@@ -28,26 +28,30 @@ func _ready() -> void:
 	add_to_group("debuggable")
 	max_health = health
 	base_speed = speed
-	update_visuals()
-	for s in sparkles.get_children():
-		s.visible = false
+	
+	# Generate a longer, more flexible chain
+	var last_pos = Vector2.ZERO
+	chain_points.append(last_pos)
+	for i in range(12): # More segments for a string feel
+		var angle = randf() * TAU
+		var dist = randf_range(5, 10)
+		last_pos += Vector2(cos(angle), sin(angle)) * dist
+		chain_points.append(last_pos)
+	
+	for child in get_children():
+		if child is Node2D or child is Control:
+			if child != health_label: child.hide()
 	
 	health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	health_label.position = Vector2(-20, -35)
-	var mono_font = SystemFont.new()
-	mono_font.font_names = PackedStringArray(["Monospace", "Courier New", "DejaVu Sans Mono"])
-	
+	health_label.position = Vector2(-20, -45)
 	var settings = LabelSettings.new()
-	settings.font = mono_font
-	settings.font_size = 12
-	settings.font_color = Color(0, 0, 0, 1) # Black text
+	settings.font_size = 14
+	settings.font_color = Color(0, 0, 0, 1)
 	settings.outline_size = 2
-	settings.outline_color = Color(1, 1, 1, 1) # White outline
+	settings.outline_color = Color(1, 1, 1, 1)
 	health_label.label_settings = settings
-	
 	add_child(health_label)
 	
-	# Check initial debug state
 	var map = get_tree().current_scene
 	if map and map.has_method("is_class") and map.get("debug_mode") != null:
 		set_debug(map.debug_mode)
@@ -64,111 +68,81 @@ func setup(level: int) -> void:
 	base_speed = speed
 
 func _process(delta: float) -> void:
-	shimmer_phase += delta * 20.0 # Faster phase for glinting
-	
-	if is_debug:
-		health_label.text = str(int(health)) + "/" + str(int(max_health))
+	shimmer_phase += delta * 6.0 
+	queue_redraw()
 	
 	var current_speed = base_speed
-	
-	if shimmer_timer > 0:
-		shimmer_timer -= delta
-		# Randomly flicker/move sparkles slightly during shimmer
-		for s in sparkles.get_children():
-			s.visible = true
-			var hue = fmod(shimmer_phase + randf() * 0.5, 1.0)
-			var style = s.get_theme_stylebox("panel").duplicate()
-			style.bg_color = Color.from_hsv(hue, 0.3, 25.0, 1.0)
-			s.add_theme_stylebox_override("panel", style)
-			s.position = Vector2(randf_range(-12, 12), randf_range(-12, 12))
-	else:
-		for s in sparkles.get_children():
-			s.visible = false
-	
-	if damage_glitch_timer > 0:
-		damage_glitch_timer -= delta
-		# Intense jitter
-		visual_container.position = Vector2(randf_range(-6, 6), randf_range(-6, 6))
-		update_visuals()
+	if damage_glitch_timer > 0: damage_glitch_timer -= delta
 	elif glitch_timer > 0:
 		glitch_timer -= delta
 		glitch_dot_timer -= delta
-		if glitch_dot_timer <= 0:
-			take_damage(2.0)
-			glitch_dot_timer = 0.5
-		
-		# 30% chance to move backward
-		if fmod(shimmer_phase, 1.0) < 0.3:
-			current_speed = -base_speed * 0.5
-		
-		# Jitter visual
-		visual_container.position = Vector2(randf_range(-2, 2), randf_range(-2, 2))
-		update_visuals()
-	else:
-		visual_container.position = Vector2.ZERO
-
-	if slow_timer > 0:
-		slow_timer -= delta
-		current_speed *= 0.5
-		update_visuals() 
+		if glitch_dot_timer <= 0: take_damage(2.0); glitch_dot_timer = 0.5
+		if fmod(shimmer_phase * 2.0, 1.0) < 0.3: current_speed = -base_speed * 0.5
+	
+	if slow_timer > 0: slow_timer -= delta; current_speed *= 0.5
 	
 	speed = current_speed
 	progress += speed * delta
+	if progress_ratio >= 1.0: escaped.emit(); queue_free()
+
+func _draw():
+	var health_ratio = clamp(health / max_health, 0.0, 1.0)
+	var healthy_color = Color(0.2, 0.8, 0.4, 1) 
+	var damaged_color = Color(0.9, 0.2, 0.2, 1) 
+	var base_color = damaged_color.lerp(healthy_color, health_ratio)
 	
-	if progress_ratio >= 1.0:
-		escaped.emit()
-		queue_free()
+	if slow_timer > 0: base_color = base_color.lerp(Color(0.4, 0.6, 1.0, 1.0), 0.6)
+	
+	var time = Time.get_ticks_msec() * 0.001
+	var alpha = 1.0
+	if damage_glitch_timer > 0:
+		alpha = 0.5 if fmod(time * 10.0, 0.2) < 0.1 else 1.0
+	elif glitch_timer > 0:
+		alpha = 0.3 if fmod(time * 10.0, 0.4) < 0.2 else 1.0
 
-func apply_slow(duration: float) -> void:
-	slow_timer = max(slow_timer, duration)
+	# Calculate current animated points
+	var animated_points = PackedVector2Array()
+	for i in range(chain_points.size()):
+		var p = chain_points[i]
+		# High-frequency "wiggling" math
+		var wiggle = Vector2(
+			sin(time * 8.0 + i * 0.8),
+			cos(time * 7.0 + i * 0.9)
+		) * 4.0
+		
+		# Jitter if glitching
+		if damage_glitch_timer > 0:
+			wiggle += Vector2(randf_range(-5, 5), randf_range(-5, 5))
+			
+		animated_points.append(p + wiggle)
 
-func apply_glitch(duration: float) -> void:
-	glitch_timer = max(glitch_timer, duration)
-	update_visuals()
+	# 1. THE STRING: Draw multiple layers for a thick, glowing feel
+	var str_color = base_color
+	str_color.a = alpha * 0.4
+	draw_polyline(animated_points, str_color, 6.0, true)
+	
+	str_color.a = alpha * 0.8
+	draw_polyline(animated_points, str_color, 2.0, true)
+
+	# 2. THE PULSE: Shimmering dots that travel along the string
+	for i in range(animated_points.size()):
+		var wave = fmod(shimmer_phase - float(i) * 0.3, 4.0)
+		if wave > 0 and wave < 1.0:
+			var s_val = 1.0 - abs(wave - 0.5) * 2.0
+			var p_color = Color.WHITE.lerp(base_color, 0.2)
+			p_color.a = s_val * alpha
+			draw_circle(animated_points[i], 3.0 + s_val * 2.0, p_color)
+
+	# Hit flash
+	if shimmer_timer > 0:
+		shimmer_timer -= get_process_delta_time()
+		draw_polyline(animated_points, Color(5, 5, 5, 1.0), 8.0, true)
+
+func apply_slow(duration: float): slow_timer = max(slow_timer, duration)
+func apply_glitch(duration: float): glitch_timer = max(glitch_timer, duration)
 
 func take_damage(amount: float) -> void:
 	health -= amount
 	shimmer_timer = 0.15 
-	damage_glitch_timer = 0.1 # Brief intense glitch
-	update_visuals()
-	if health <= 0:
-		if glitch_timer > 0:
-			infect_nearby()
-		killed.emit(gold_value)
-		queue_free()
-
-func infect_nearby() -> void:
-	var detection_radius = 100.0
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if is_instance_valid(enemy) and enemy != self:
-			if global_position.distance_to(enemy.global_position) < detection_radius:
-				enemy.apply_glitch(3.0)
-
-func update_visuals() -> void:
-	if not is_instance_valid(visual): return
-	
-	var style = visual.get_theme_stylebox("panel").duplicate()
-	if not style is StyleBoxFlat: return
-	
-	var health_ratio = clamp(health / max_health, 0.0, 1.0)
-	
-	# Transition from Medical Green (Healthy) to Emergency Red (Damaged)
-	var healthy_color = Color(0.2, 0.8, 0.4, 1) # Clinical Green
-	var damaged_color = Color(0.9, 0.2, 0.2, 1) # Urgent Red
-	
-	var final_color = damaged_color.lerp(healthy_color, health_ratio)
-	
-	if slow_timer > 0:
-		# Sterile Blue tint for slow
-		final_color = final_color.lerp(Color(0.4, 0.6, 0.9, 1.0), 0.6)
-	
-	if damage_glitch_timer > 0:
-		# Static Gray glitch
-		final_color = final_color.lerp(Color(0.7, 0.75, 0.8, 1), 0.9)
-	elif glitch_timer > 0:
-		# Clinical Green/Blue flicker
-		var glitch_mix = Color(0.2, 0.8, 0.4, 1) if fmod(shimmer_phase, 0.2) < 0.1 else Color(0.4, 0.6, 0.9, 1)
-		final_color = final_color.lerp(glitch_mix, 0.8)
-	
-	style.bg_color = final_color
-	visual.add_theme_stylebox_override("panel", style)
+	damage_glitch_timer = 0.1
+	if health <= 0: killed.emit(gold_value); queue_free()

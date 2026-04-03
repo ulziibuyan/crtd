@@ -2,25 +2,25 @@ extends Node
 
 signal theme_updated(colors: Dictionary)
 
-# Define Theme Palettes
+# Define Theme Palettes (Retro Medical Terminal Colors)
 var themes = {
-	"morning": { # 6AM - 12PM: Bright Clinical Gray/Blue
-		"bg_tint": Color(0.9, 0.92, 0.95, 1.0),
-		"grid": Color(0.4, 0.6, 0.9, 0.15),
-		"accent": Color(0.4, 0.6, 1.0, 0.5),
-		"ui_panel": Color(0.1, 0.12, 0.15, 0.2)
+	"morning": { # Surgical Clinical (White/Cyan)
+		"bg_tint": Color(0.1, 0.12, 0.15, 1.0), # Dark base for better dot visibility
+		"grid": Color(0.4, 0.6, 1.0, 0.3),
+		"accent": Color(0.2, 0.8, 1.0, 0.6),
+		"ui_panel": Color(0.1, 0.12, 0.15, 0.8)
 	},
-	"afternoon": { # 12PM - 6PM: Surgical Green/Teal
-		"bg_tint": Color(0.85, 0.9, 0.88, 1.0),
-		"grid": Color(0.2, 0.8, 0.4, 0.1),
-		"accent": Color(0.1, 0.7, 0.5, 0.4),
-		"ui_panel": Color(0.05, 0.1, 0.08, 0.2)
+	"afternoon": { # High-Intensity Ops (Teal/Green)
+		"bg_tint": Color(0.05, 0.08, 0.07, 1.0),
+		"grid": Color(0.2, 0.8, 0.4, 0.3),
+		"accent": Color(0.1, 0.7, 0.5, 0.6),
+		"ui_panel": Color(0.05, 0.1, 0.08, 0.8)
 	},
-	"night": { # 6PM - 6AM: Emergency Red/Deep Blue
-		"bg_tint": Color(0.05, 0.06, 0.08, 1.0),
-		"grid": Color(0.9, 0.2, 0.2, 0.1),
-		"accent": Color(0.8, 0.1, 0.1, 0.3),
-		"ui_panel": Color(0.15, 0.05, 0.05, 0.4)
+	"night": { # Emergency Red (Deep Red/Black)
+		"bg_tint": Color(0.05, 0.02, 0.02, 1.0),
+		"grid": Color(0.9, 0.2, 0.2, 0.3),
+		"accent": Color(0.8, 0.1, 0.1, 0.6),
+		"ui_panel": Color(0.15, 0.05, 0.05, 0.8)
 	}
 }
 

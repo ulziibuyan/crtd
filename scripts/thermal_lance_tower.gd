@@ -19,8 +19,10 @@ func _ready() -> void:
 	super._ready()
 	base_range_area.get_child(0).shape.radius = range_radius
 	burst_timer.wait_time = burst_cooldown
-	laser_line.visible = false
-	ray_visual.visible = false
+	
+	if laser_line: laser_line.show(); laser_line.visible = false
+	if ray_visual: ray_visual.show(); ray_visual.visible = false
+	if visual_core: visual_core.show()
 	
 	# Configure Ray Area
 	var shape = RectangleShape2D.new()
@@ -28,24 +30,27 @@ func _ready() -> void:
 	ray_shape.shape = shape
 	ray_shape.position = Vector2(ray_length / 2.0, 0)
 	
-	ray_visual.points = [Vector2.ZERO, Vector2(ray_length, 0)]
-	ray_visual.width = ray_width
+	if ray_visual:
+		ray_visual.points = [Vector2.ZERO, Vector2(ray_length, 0)]
+		ray_visual.width = ray_width
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	update_target_laser()
 	
 	if is_instance_valid(current_target):
-		laser_line.visible = true
-		laser_line.points = [Vector2.ZERO, to_local(current_target.global_position)]
+		if laser_line:
+			laser_line.visible = true
+			laser_line.points = [Vector2.ZERO, to_local(current_target.global_position)]
 		current_target.take_damage(damage_per_second * delta)
 		
 		# Visual effect on core (charging glow)
 		var charge_ratio = 1.0 - (burst_timer.time_left / burst_cooldown)
-		visual_core.modulate = Color(1.0, 1.0 - charge_ratio, 1.0 - charge_ratio, 1.0)
+		if visual_core:
+			visual_core.modulate = Color(1.0, 1.0 - charge_ratio, 1.0 - charge_ratio, 1.0)
 	else:
-		laser_line.visible = false
-		visual_core.modulate = Color(1, 1, 1, 1)
+		if laser_line: laser_line.visible = false
+		if visual_core: visual_core.modulate = Color(1, 1, 1, 1)
 
 func update_target_laser() -> void:
 	if is_instance_valid(current_target):
@@ -62,9 +67,9 @@ func _on_burst_timer_timeout() -> void:
 
 func fire_ray_burst() -> void:
 	look_at(current_target.global_position)
-	
-	ray_visual.visible = true
-	ray_visual.modulate.a = 1.0
+	if ray_visual:
+		ray_visual.visible = true
+		ray_visual.modulate.a = 1.0
 	
 	await get_tree().physics_frame
 	
@@ -74,6 +79,7 @@ func fire_ray_burst() -> void:
 		if enemy.is_in_group("enemies"):
 			enemy.take_damage(burst_damage)
 	
-	var tween = create_tween()
-	tween.tween_property(ray_visual, "modulate:a", 0.0, 0.4)
-	tween.finished.connect(func(): ray_visual.visible = false)
+	if ray_visual:
+		var tween = create_tween()
+		tween.tween_property(ray_visual, "modulate:a", 0.0, 0.4)
+		tween.finished.connect(func(): ray_visual.visible = false)
